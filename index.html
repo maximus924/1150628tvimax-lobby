@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1150628學員作品大廳</title>
+  <style>
+    /* 變數設定：科技感深色主題 */
+    :root {
+      --bg: #0d0e15;
+      --panel: #161824;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --primary: #00f0ff;
+      --primary-glow: rgba(0, 240, 255, 0.5);
+      --secondary: #ff0055;
+      --secondary-glow: rgba(255, 0, 85, 0.5);
+      --accent: #7000ff;
+      --success: #00ff88;
+      --card-border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image: 
+        radial-gradient(circle at 15% 50%, rgba(112, 0, 255, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 85% 30%, rgba(0, 240, 255, 0.15) 0%, transparent 50%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+
+    /* 焦點設定（無障礙） */
+    a:focus, button:focus, input:focus {
+      outline: 3px solid var(--primary);
+      outline-offset: 4px;
+    }
+
+    /* 標題區塊 */
+    header {
+      text-align: center;
+      margin-bottom: 50px;
+      animation: fadeInDown 0.8s ease-out;
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      margin: 0;
+      background: linear-gradient(90deg, var(--primary), #fff, var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 30px var(--primary-glow);
+      letter-spacing: 2px;
+    }
+
+    .subtitle {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+      font-weight: 300;
+      letter-spacing: 4px;
+    }
+
+    /* 網格系統：卡片佈局 */
+    main {
+      width: 100%;
+      max-width: 1200px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 30px;
+      margin-bottom: 60px;
+    }
+
+    /* 專案卡片 */
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 30px;
+      text-decoration: none;
+      color: var(--text);
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      animation: fadeInUp 0.8s ease-out backwards;
+    }
+
+    .card:nth-child(1) { animation-delay: 0.1s; }
+    .card:nth-child(2) { animation-delay: 0.2s; }
+    .card:nth-child(3) { animation-delay: 0.3s; }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%; width: 50%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+      transform: skewX(-20deg);
+      transition: 0.5s;
+    }
+
+    .card:hover, .card:focus {
+      transform: translateY(-10px);
+      border-color: var(--primary);
+      box-shadow: 0 15px 35px var(--primary-glow);
+    }
+
+    .card:hover::before, .card:focus::before {
+      left: 200%;
+    }
+
+    .card-icon {
+      font-size: 3.5rem;
+      margin-bottom: 20px;
+      text-shadow: 0 0 15px rgba(255,255,255,0.3);
+    }
+
+    .card-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin: 0 0 10px 0;
+      color: #fff;
+    }
+
+    .card-desc {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin: 0 0 20px 0;
+      flex-grow: 1;
+    }
+
+    .card-footer {
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-footer::after {
+      content: '→';
+      transition: transform 0.3s;
+    }
+
+    .card:hover .card-footer::after, .card:focus .card-footer::after {
+      transform: translateX(10px);
+    }
+
+    /* 資料管理區塊 (JSON 匯入匯出) */
+    .data-panel {
+      width: 100%;
+      max-width: 800px;
+      background: rgba(22, 24, 36, 0.8);
+      border: 1px solid var(--accent);
+      border-radius: 20px;
+      padding: 30px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(112, 0, 255, 0.2);
+      backdrop-filter: blur(10px);
+      animation: fadeInUp 0.8s ease-out 0.4s backwards;
+    }
+
+    .data-panel h2 {
+      margin: 0 0 10px 0;
+      color: #fff;
+    }
+
+    .data-panel p {
+      color: var(--text-muted);
+      margin: 0 0 25px 0;
+    }
+
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: transparent;
+      color: #fff;
+      border: 2px solid;
+      padding: 12px 30px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      border-radius: 50px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .btn-export {
+      border-color: var(--primary);
+      box-shadow: 0 0 15px var(--primary-glow);
+    }
+    .btn-export:hover {
+      background: var(--primary);
+      color: #000;
+      box-shadow: 0 0 25px var(--primary-glow);
+    }
+
+    .btn-import {
+      border-color: var(--secondary);
+      box-shadow: 0 0 15px var(--secondary-glow);
+    }
+    .btn-import:hover {
+      background: var(--secondary);
+      color: #fff;
+      box-shadow: 0 0 25px var(--secondary-glow);
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      border: 0;
+    }
+
+    /* 動畫 */
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>1150628學員作品大廳</h1>
+    <div class="subtitle">數位學習與無障礙網頁設計 整合平台</div>
+  </header>
+
+  <main role="list" aria-label="作品清單">
+    <a href="01 geo115exam.html" class="card" role="listitem" aria-label="進入 115學年度地理作答平台">
+      <div class="card-icon" aria-hidden="true">🌍</div>
+      <h2 class="card-title">115學年度地理作答平台 A3306</h2>
+      <p class="card-desc">為大專校院甄試設計。具備自動批改、隨身筆記與快捷鍵等無障礙操作，並支援成績匯出與 Gmail 寄送。</p>
+      <div class="card-footer">啟動平台</div>
+    </a>
+
+    <a href="02-2000cloze.html" class="card" role="listitem" aria-label="進入 兩千單無障礙克漏字">
+      <div class="card-icon" aria-hidden="true">📝</div>
+      <h2 class="card-title">兩千單無障礙克漏字</h2>
+      <p class="card-desc">國中會考 2000 單字聽觸視界。包含單字語音朗讀、字母挖空測驗與全字複寫，答錯自動加入專屬錯題本。</p>
+      <div class="card-footer">開始學習</div>
+    </a>
+
+    <a href="03-calendar.html" class="card" role="listitem" aria-label="進入 通用日曆待辦規劃小麥麥">
+      <div class="card-icon" aria-hidden="true">📅</div>
+      <h2 class="card-title">通用日曆待辦規劃小麥麥</h2>
+      <p class="card-desc">無障礙個人行事曆與 SEL 情緒覺察儀表板。支援高對比主題、天氣偵測與待辦事項日曆檢視功能。</p>
+      <div class="card-footer">規劃生活</div>
+    </a>
+  </main>
+
+  <section class="data-panel" aria-labelledby="dataPanelTitle">
+    <h2 id="dataPanelTitle">💾 平台全域進度管理</h2>
+    <p>在此下載備份你的所有作答紀錄、待辦事項與情緒覺察檔案（JSON格式），隨時載入恢復狀態。</p>
+    
+    <div class="btn-group">
+      <button type="button" class="btn btn-export" onclick="exportAllData()">
+        <span aria-hidden="true">⬇️</span> 下載平台進度
+      </button>
+      <button type="button" class="btn btn-import" onclick="document.getElementById('importFile').click()">
+        <span aria-hidden="true">⬆️</span> 載入平台進度
+      </button>
+      <input type="file" id="importFile" class="visually-hidden" accept=".json,application/json" aria-label="選擇進度備份檔案" onchange="importAllData(event)">
+    </div>
+  </section>
+
+  <div id="announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    // 報讀函數
+    function announce(msg) {
+      const el = document.getElementById('announcer');
+      el.textContent = '';
+      setTimeout(() => { el.textContent = msg; }, 20);
+    }
+
+    // 匯出所有 LocalStorage 資料為 JSON
+    function exportAllData() {
+      try {
+        const platformData = {};
+        let hasData = false;
+
+        // 遍歷所有 localStorage 撈取資料
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          platformData[key] = localStorage.getItem(key);
+          hasData = true;
+        }
+
+        if (!hasData) {
+          alert("目前瀏覽器中沒有任何存檔進度！");
+          announce("目前沒有存檔進度可以匯出。");
+          return;
+        }
+
+        // 加入一點 Metadata
+        const exportObject = {
+          "exportedAt": new Date().toISOString(),
+          "appName": "1150628學員作品平台",
+          "data": platformData
+        };
+
+        const jsonString = JSON.stringify(exportObject, null, 2);
+        const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        
+        const a = document.createElement('a');

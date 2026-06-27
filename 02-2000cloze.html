@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>兩千單聽觸視界 - 克漏字挖空練習</title>
+  <script src="words_en_2000.js"></script>
+  <style>
+    :root {
+      --primary: #2c3e50;
+      --secondary: #e74c3c;
+      --accent: #3498db;
+      --bg: #121212;
+      --text: #ffffff;
+      --highlight: #f1c40f;
+      --panel-bg: #1e1e1e;
+      --success: #27ae60;
+      --error: #e74c3c;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Century Gothic", "微軟正黑體", sans-serif;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    /* 螢幕閱讀器專用隱藏類別 */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* 全域焦點樣式 */
+    *:focus {
+      outline: 5px solid var(--highlight);
+      outline-offset: 4px;
+    }
+
+    /* 返回大廳按鈕 */
+    .back-to-lobby {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background-color: #333;
+      color: var(--text);
+      border: 3px solid var(--highlight);
+      padding: 10px 20px;
+      text-decoration: none;
+      font-weight: bold;
+      border-radius: 8px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s;
+      z-index: 100;
+    }
+
+    .back-to-lobby:hover {
+      background-color: var(--accent);
+    }
+
+    /* 標題區 */
+    .header-area {
+      margin-top: 60px;
+      margin-bottom: 20px;
+    }
+
+    .header-area h1 {
+      color: var(--highlight);
+      font-size: 2.2em;
+      margin: 0 0 10px 0;
+    }
+
+    .header-area p.subtitle {
+      color: #cccccc;
+      font-size: 1.2em;
+      margin: 0;
+    }
+
+    /* 共用容器樣式 */
+    .container {
+      background-color: var(--panel-bg);
+      padding: 30px;
+      border-radius: 15px;
+      border: 3px solid var(--highlight);
+      max-width: 750px;
+      width: 100%;
+      box-sizing: border-box;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
+      margin-bottom: 20px;
+    }
+
+    /* 畫面切換控制 */
+    .screen {
+      display: none;
+      width: 100%;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* 按鈕共用樣式 */
+    .btn {
+      font-size: 1.3em;
+      padding: 12px 25px;
+      background-color: var(--highlight);
+      color: #000000;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      width: 100%;
+      box-sizing: border-box;
+      margin-bottom: 15px;
+      transition: transform 0.2s, background-color 0.2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+    }
+
+    .btn-secondary {
+      background-color: var(--accent);
+      color: var(--text);
+    }
+
+    .btn-tool {
+      background-color: var(--success);
+      color: var(--text);
+    }
+
+    .btn-back {
+      background-color: #555555;
+      color: var(--text);
+    }
+
+    /* 畫面一：主題選單 */
+    #screen-menu h2 {
+      margin-top: 0;
+    }
+
+    .theme-btn {
+      background-color: #333333;
+      color: var(--text);
+      border: 2px solid #555555;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--highlight);
+      color: var(--highlight);
+    }
+
+    .toolbox-area {
+      border-top: 2px dashed #555;
+      margin-top: 30px;
+      padding-top: 20px;
+    }
+
+    .toolbox-area h3 {
+      color: var(--error);
+      margin: 0 0 15px 0;
+    }
+
+    .error-count-text {
+      color: var(--highlight);
+      font-size: 1.2em;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    /* 畫面二：單字學習 */
+    .progress-text {
+      font-size: 1.1em;
+      color: #cccccc;
+      border-bottom: 1px solid #555;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+    }
+
+    .learn-word {
+      font-size: 4em;
+      color: var(--highlight);
+      font-weight: bold;
+      letter-spacing: 5px;
+      margin: 20px 0;
+    }
+
+    .learn-translate {
+      font-size: 1.8em;
+      margin-bottom: 30px;
+    }
+
+    .learn-sentence-card {
+      background-color: #2a2a2a;
+      border-left: 6px solid var(--highlight);
+      padding: 15px 20px;
+      text-align: left;
+      border-radius: 8px;
+      margin-bottom: 30px;
+      line-height: 1.5;
+      font-size: 1.2em;
+    }
+
+    /* 畫面三：克漏字測驗 */
+    .cloze-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      background-color: #2a2a2a;
+      border: 3px dashed var(--success);
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 30px;
+      align-items: center;
+    }
+
+    .cloze-static {
+      font-size: 2.8em;
+      color: var(--text);
+      font-weight: bold;
+      padding: 0 5px;
+    }
+
+    .cloze-box {
+      width: 55px;
+      height: 65px;
+      font-size: 2.5em;
+      text-align: center;
+      background-color: #fffde7;
+      color: #000;
+      border: 3px solid var(--accent);
+      border-radius: 8px;
+      font-weight: bold;
+    }
+
+    .cloze-box:disabled.correct {
+      background-color: #e8f5e9;
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .cloze-box.wrong-flash {
+      background-color: #ffebee;
+      border-color: var(--error);
+      transition: background-color 0.3s;
+    }
+
+    .full-word-section {
+      margin-bottom: 30px;
+    }
+
+    .full-word-section label {
+      display: block;
+      font-size: 1.3em;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    #full-word-input {
+      width: 100%;
+      min-height: 60px;
+      font-size: 2.2em;
+      font-weight: bold;
+      text-align: center;
+      background-color: #fffde7;
+      color: var(--error);
+      border: 3px solid #ccc;
+      border-radius: 8px;
+      box-sizing: border-box;
+      resize: none;
+      overflow: hidden;
+      padding: 10px;
+    }
+
+    #full-word-input:focus {
+      background-color: #ffffff;
+    }
+
+    #full-word-input.correct {
+      border-color: var(--success);
+      background-color: #e8f5e9;
+      color: var(--success);
+    }
+
+    #full-word-input.error {
+      border-color: var(--error);
+      background-color: #ffebee;
+      color: var(--error);
+    }
+
+    .feedback-area {
+      font-size: 1.4em;
+      font-weight: bold;
+      min-height: 2em;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .feedback-success {
+      color: var(--success);
+    }
+
+    .feedback-error {
+      color: var(--error);
+    }
+
+    /* 手機版設定 */
+    @media (max-width: 640px) {
+      .back-to-lobby {
+        top: 10px;
+        left: 10px;
+        font-size: 0.95rem;
+        padding: 8px 14px;
+      }
+
+      body {
+        padding-top: 64px;
+      }
+
+      .container {
+        padding: 20px 15px;
+      }
+
+      .learn-word {
+        font-size: 2.5em;
+        letter-spacing: 2px;
+      }
+
+      .cloze-static {
+        font-size: 2em;
+      }
+
+      .cloze-box {
+        width: 45px;
+        height: 55px;
+        font-size: 2em;
+      }
+
+      #full-word-input {
+        font-size: 1.8em;
+      }
+    }
+
+    /* 列印版型設定 */
+    @media print {
+      .back-to-lobby,
+      .header-area {
+        display: none !important;
+      }
+      body {
+        background-color: #fff;
+        color: #000;
+      }
+      .container {
+        border: 1px solid #000;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <a href="index.html" class="back-nav back-to-lobby" aria-label="返回學員作品展示大廳">⬅ 返回大廳</a>
+
+  <div class="header-area">
+    <h1>📝 兩千單無障礙克漏字</h1>
+    <p class="subtitle">挖空測驗 ＋ 全字複寫，加深肌肉記憶！</p>
+  </div>
+
+  <div aria-live="assertive" aria-atomic="true" class="sr-only" id="announcer"></div>
+
+  <main id="screen-menu" class="screen container active">
+    <h2 id="menu-heading" tabindex="-1">請選擇要練習的分類主題</h2>
+    <div id="lesson-list-container">
+      </div>
+    <div class="toolbox-area">
+      <h3>📓 複習工具箱</h3>
+      <div class="error-count-text" id="error-status">目前已累積 0 筆錯題紀錄。</div>
+      <button class="btn btn-tool" id="btn-export-errors" onclick="exportErrorLog()">📝 匯出專屬錯題本 (.txt)</button>
+    </div>
+  </main>
+
+  <main id="screen-learn" class="screen container">
+    <div class="progress-text" id="learn-progress">進度：1 / 20</div>
+    <h2 id="learn-heading" tabindex="-1">新單字學習</h2>
+    
+    <div class="learn-word" id="learn-word"></div>
+    <div class="learn-translate" id="learn-translate"></div>
+    
+    <div class="learn-sentence-card" id="learn-sentence-area" style="display: none;">
+      <span id="learn-sentence-text"></span>
+    </div>
+
+    <button class="btn btn-secondary" id="btn-listen" onclick="playCurrentWordSound()">🔊 聽讀音</button>
+    <button class="btn" id="btn-start-cloze" onclick="startClozeTest()">我學會了，開始測驗</button>
+    <button class="btn btn-back" id="btn-learn-back" onclick="backToMenu()">返回主題選單</button>
+  </main>
+
+  <main id="screen-cloze" class="screen container">
+    <div class="progress-text" id="cloze-progress">作答進度：1 / 20</div>
+    <h2 id="cloze-heading" tabindex="-1">測驗：</h2>
+    
+    <div class="cloze-group" id="cloze-container" role="group" aria-label="挖空測驗區">
+      </div>
+
+    <div class="full-word-section">
+      <label for="full-word-input">步驟二：請再次輸入一次完整的單字</label>
+      <textarea id="full-word-input" aria-label="全字複寫區" placeholder="在此輸入完整單字..."></textarea>
+    </div>
+
+    <div class="feedback-area" id="feedback-area" aria-live="polite"></div>
+
+    <button class="btn btn-secondary" id="btn-submit-answer" onclick="checkAnswer()">批改答案</button>
+    <button class="btn" id="btn-next-word" onclick="nextWord()" style="display: none;">答對了，下一題</button>
+    <button class="btn btn-back" id="btn-cloze-back" onclick="backToMenu()">中斷測驗並返回選單</button>
+  </main>
+
+  <script>
+    // 全域變數
+    let currentLessonList = [];
+    let currentIndex = 0;
+    let currentWordObj = null;
+    let blankIndices = [];
+    const synth = window.speechSynthesis;
+    let errorLogData = [];
+
+    // 初始化
+    window.onload = () => {
+      initMenu();
+      
+      // 自動調整 textarea 高度
+      const fullWordInput = document.getElementById('full-word-input');
+      fullWordInput.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = this.scrollHeight + 'px';
+      });
+    };
+
+    // 畫面切換
+    function showScreen(id, focusId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if (focusId) {
+        setTimeout(() => document.getElementById(focusId).focus(), 100);
+      }
+    }
+
+    // 螢幕閱讀器宣告
+    function announce(msg) {
+      document.getElementById('announcer').textContent = msg;
+    }
+
+    // 初始化主選單
+    function initMenu() {
+      const container = document.getElementById('lesson-list-container');
+      container.innerHTML = '';
+
+      if (!window.englishDb || !window.englishDb["會考2000單"] || !window.englishDb["會考2000單"]["主題分類"]) {
+        container.innerHTML = `
+          <p style="color:var(--error); font-weight:bold; font-size:1.2em;">
+            ⚠️ 警告：找不到 2000 單字庫！<br>
+            請確認 words_en_2000.js 檔案已放置於同一資料夾內。
+          </p>
+        `;
+        return;
+      }
+
+      const themes = window.englishDb["會考2000單"]["主題分類"];
+      for (let themeName in themes) {
+        let btn = document.createElement('button');
+        btn.className = 'btn theme-btn';
+        btn.textContent = `開始練習：${themeName}`;
+        btn.onclick = () => startLesson(themeName);
+        container.appendChild(btn);
+      }
+      
+      updateErrorStatus();
+      showScreen('screen-menu', 'menu-heading');
+    }
+
+    // 更新錯題狀態
+    function updateErrorStatus() {
+      document.getElementById('error-status').textContent = `目前已累積 ${errorLogData.length} 筆錯題紀錄。`;
+    }
+
+    // 開始主題課程
+    function startLesson(themeName) {
+      // 複製陣列並隨機打亂
+      currentLessonList = [...window.englishDb["會考2000單"]["主題分類"][themeName]].sort(() => Math.random() - 0.5);
+      currentIndex = 0;
+      announce(`已選擇 ${themeName}。總共 ${currentLessonList.length} 個單字。準備開始學習。`);
+      loadWordPhase();
+    }
+
+    // 載入學習畫面
+    function loadWordPhase() {
+      if (currentIndex >= currentLessonList.length) {
+        alert('恭喜！本主題單字已全部複習完畢！');
+        backToMenu();
+        return;
+      }
+
+      currentWordObj = currentLessonList[currentIndex];
+      
+      document.getElementById('learn-progress').textContent = `進度：${currentIndex + 1} / ${currentLessonList.length}`;
+      document.getElementById('learn-word').textContent = currentWordObj.word;
+      document.getElementById('learn-translate').textContent = currentWordObj.translate;
+      
+      const sentenceArea = document.getElementById('learn-sentence-area');
+      const sentenceText = document.getElementById('learn-sentence-text');
+      
+      if (currentWordObj.sentence) {
+        sentenceText.textContent = currentWordObj.sentence;
+        sentenceArea.style.display = 'block';
+      } else {
+        sentenceArea.style.display = 'none';
+      }
+
+      showScreen('screen-learn', 'learn-heading');
+      
+      // 短暫延遲後播放讀音
+      setTimeout(() => {
+        playCurrentWordSound();
+      }, 500);
+    }
+
+    // 播放語音
+    function playCurrentWordSound() {
+      synth.cancel();
+
+      const wordUtter = new SpeechSynthesisUtterance(currentWordObj.word);
+      wordUtter.lang = 'en-US';
+      
+      const transUtter = new SpeechSynthesisUtterance(currentWordObj.translate);
+      transUtter.lang = 'zh-TW';
+
+      synth.speak(wordUtter);
+      synth.speak(transUtter);
+
+      if (currentWordObj.sentence) {
+        const match = currentWordObj.sentence.match(/^(.*?)\s*\((.*)\)$/);
+        if (match) {
+          const enSentUtter = new SpeechSynthesisUtterance(match[1]);
+          enSentUtter.lang = 'en-US';
+          const zhSentUtter = new SpeechSynthesisUtterance(match[2]);
+          zhSentUtter.lang = 'zh-TW';
+          synth.speak(enSentUtter);
+          synth.speak(zhSentUtter);
+        } else {
+          const sentUtter = new SpeechSynthesisUtterance(currentWordObj.sentence);
+          sentUtter.lang = 'en-US';
+          synth.speak(sentUtter);
+        }
+      }
+    }
+
+    // 進入克漏字測驗
+    function startClozeTest() {
+      synth.cancel();
+      document.getElementById('cloze-progress').textContent = `作答進度：${currentIndex + 1} / ${currentLessonList.length}`;
+      document.getElementById('cloze-heading').textContent = `測驗：${currentWordObj.translate}`;
+      
+      const word = currentWordObj.word;
+      let validIndices = [];
+      
+      for (let i = 0; i < word.length; i++) {
+        if (word[i] !== ' ') {
+          validIndices.push(i);
+        }
+      }
+
+      // 決定挖空數量（無空白字元的一半，至少一個）
+      const blanksCount = Math.max(1, Math.floor(validIndices.length / 2));
+      blankIndices = validIndices.sort(() => Math.random() - 0.5).slice(0, blanksCount).sort((a, b) => a - b);
+
+      const clozeContainer = document.getElementById('cloze-container');
+      clozeContainer.innerHTML = '';
+
+      for (let i = 0; i < word.length; i++) {
+        if (word[i] === ' ') {
+          let span = document.createElement('span');
+          span.innerHTML = '&nbsp;&nbsp;';
+          clozeContainer.appendChild(span);
+        } else if (blankIndices.includes(i)) {
+          let input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'cloze-box';
+          input.maxLength = 1;
+          input.setAttribute('aria-label', `單字第 ${i + 1} 個字母挖空`);
+          input.oninput = handleClozeInput;
+          clozeContainer.appendChild(input);
+        } else {
+          let span = document.createElement('span');
+          span.className = 'cloze-static';
+          span.textContent = word[i].toLowerCase();
+          clozeContainer.appendChild(span);
+        }
+      }
+
+      // 清空及重置複寫區
+      const fullWordInput = document.getElementById('full-word-input');
+      fullWordInput.value = '';
+      fullWordInput.classList.remove('correct', 'error');
+      fullWordInput.style.height = 'auto';
+
+      document.getElementById('feedback-area').innerHTML = '';
+      document.getElementById('feedback-area').className = 'feedback-area';
+      
+      document.getElementById('btn-submit-answer').style.display = 'block';
+      document.getElementById('btn-next-word').style.display = 'none';
+
+      showScreen('screen-cloze');
+      announce('開始測驗。');
+
+      // 移轉焦點
+      setTimeout(() => {
+        const firstCloze = clozeContainer.querySelector('.cloze-box');
+        if (firstCloze) {
+          firstCloze.focus();
+        } else {
+          fullWordInput.focus();
+        }
+      }, 100);
+    }
+
+    // 處理挖空輸入與自動跳格
+    function handleClozeInput() {
+      this.value = this.value.replace(/[^a-zA-Z]/g, '').toLowerCase();
+      if (this.value) {
+        const inputs = Array.from(document.querySelectorAll('.cloze-box'));
+        const index = inputs.indexOf(this);
+        if (index > -1 && index < inputs.length - 1) {
+          inputs[index + 1].focus();
+        } else {
+          document.getElementById('full-word-input').focus();
+        }
+      }
+    }
+
+    // 批改答案
+    function checkAnswer() {
+      const targetWord = currentWordObj.word.toLowerCase();
+      const fullVal = document.getElementById('full-word-input').value.trim().toLowerCase().replace(/\s+/g, ' ');
+
+      const clozeBoxes = document.querySelectorAll('.cloze-box');
+      let rebuiltWord = "";
+      let boxIndex = 0;
+
+      for (let i = 0; i < targetWord.length; i++) {
+        if (targetWord[i] === ' ') {
+          rebuiltWord += ' ';
+        } else if (blankIndices.includes(i)) {
+          rebuiltWord += clozeBoxes[boxIndex].value.toLowerCase();
+          boxIndex++;
+        } else {
+          rebuiltWord += targetWord[i];
+        }
+      }
+
+      // 正規化比對（合併多個空白）
+      const targetNormalized = targetWord.replace(/\s+/g, ' ');
+      const rebuiltNormalized = rebuiltWord.replace(/\s+/g, ' ');
+
+      if (rebuiltNormalized === targetNormalized && fullVal === targetNormalized) {
+        handleCorrect();
+      } else {
+        handleIncorrect();
+      }
+    }
+
+    // 答對流程
+    function handleCorrect() {
+      const feedback = document.getElementById('feedback-area');
+      feedback.className = 'feedback-area feedback-success';
+      
+      let msg = '🌟 完全正確！單字記憶加深了。';
+      if (currentWordObj.sentence) {
+        msg += `<br>完整例句：${currentWordObj.sentence}`;
+      }
+      feedback.innerHTML = msg;
+
+      const fullInput = document.getElementById('full-word-input');
+      fullInput.classList.remove('error');
+      fullInput.classList.add('correct');
+
+      const clozeBoxes = document.querySelectorAll('.cloze-box');
+      clozeBoxes.forEach(box => {
+        box.classList.add('correct');
+        box.disabled = true;
+      });
+
+      document.getElementById('btn-submit-answer').style.display = 'none';
+      document.getElementById('btn-next-word').style.display = 'block';
+
+      announce('答對了！');
+      synth.cancel();
+      const correctUtter = new SpeechSynthesisUtterance("Correct! " + currentWordObj.word);
+      correctUtter.lang = 'en-US';
+      synth.speak(correctUtter);
+
+      setTimeout(() => document.getElementById('btn-next-word').focus(), 100);
+    }
+
+    // 答錯流程
+    function handleIncorrect() {
+      const feedback = document.getElementById('feedback-area');
+      feedback.className = 'feedback-area feedback-error';
+      feedback.innerHTML = '❌ 拼寫有些錯誤，請聽聲音再試一次！';
+
+      const fullInput = document.getElementById('full-word-input');
+      fullInput.classList.add('error');
+
+      const targetWord = currentWordObj.word.toLowerCase();
+      const clozeBoxes = document.querySelectorAll('.cloze-box');
+      let boxIndex = 0;
+
+      // 檢查個別挖空並清除錯誤的字母
+      for (let i = 0; i < targetWord.length; i++) {
+        if (targetWord[i] !== ' ' && blankIndices.includes(i)) {
+          const box = clozeBoxes[boxIndex];
+          if (box.value.toLowerCase() !== targetWord[i]) {
+            box.classList.add('wrong-flash');
+            setTimeout(() => box.classList.remove('wrong-flash'), 500);
+            box.value = '';
+          }
+          boxIndex++;
+        }
+      }
+
+      // 紀錄錯題
+      let errorString = `❌ 單字：${currentWordObj.word} = ${currentWordObj.translate}`;
+      if (!errorLogData.includes(errorString)) {
+        errorLogData.push(errorString);
+        updateErrorStatus();
+      }
+
+      announce('拼錯了。');
+      synth.cancel();
+      const wordUtter = new SpeechSynthesisUtterance(currentWordObj.word);
+      wordUtter.lang = 'en-US';
+      synth.speak(wordUtter);
+
+      setTimeout(() => {
+        fullInput.focus();
+        fullInput.select();
+      }, 100);
+    }
+
+    // 進入下一個單字
+    function nextWord() {
+      currentIndex++;
+      loadWordPhase();
+    }
+
+    // 返回選單
+    function backToMenu() {
+      synth.cancel();
+      updateErrorStatus();
+      showScreen('screen-menu', 'lesson-list-container');
+    }
+
+    // 匯出錯題本
+    function exportErrorLog() {
+      if (errorLogData.length === 0) {
+        alert('太棒了！目前沒有任何錯題紀錄喔！');
+        announce('目前沒有錯題紀錄');
+        return;
+      }
+
+      let studentName = prompt('請輸入您的姓名：');
+      if (!studentName || studentName.trim() === '') {
+        studentName = '學生';
+      } else {
+        studentName = studentName.trim();
+      }
+
+      const now = new Date();
+      const timeString = now.toLocaleString('zh-TW');
+
+      let content = `=======================================\n`;
+      content += `  📝 ${studentName} 的克漏字挖空 專屬錯題本\n`;
+      content += `  建立時間：${timeString}\n`;
+      content += `=======================================\n\n`;
+      
+      content += errorLogData.join('\n---------------------------------------\n');
+      
+      content += `\n\n加油！多複習幾次一定能記住！`;
+
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `${studentName}_克漏字_錯題本.txt`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(link.href);
+
+      announce('錯題本匯出成功');
+    }
+  </script>
+</body>
+</html>
